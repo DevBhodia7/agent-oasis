@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Oasis</title>
+<style>
+:root { --bg:#f4f6f3; --card:#fff; --ink:#1c2b27; --soft:#5a6b65; --line:#d8e0db; --accent:#0f6e5c; color-scheme:light dark; }
+@media (prefers-color-scheme:dark) { :root { --bg:#101816; --card:#18231f; --ink:#e6eeea; --soft:#9db0a8; --line:#2b3a35; --accent:#5cc9b0; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,sans-serif; }
+main { max-width:960px; margin:auto; padding:32px 16px; }
+h1 { margin:0; font-size:28px; }
+#inbox { margin:4px 0 24px; color:var(--soft); }
+nav { display:flex; flex-wrap:wrap; gap:8px; }
+button, input { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 12px; }
+button { cursor:pointer; text-transform:capitalize; }
+button[aria-pressed=true] { border-color:var(--accent); color:var(--accent); font-weight:600; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+input { width:100%; margin:16px 0; }
+article { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; margin-bottom:12px; overflow-wrap:anywhere; }
+h2 { margin:0 0 4px; font-size:18px; }
+p { margin:4px 0; white-space:pre-wrap; }
+small, .empty { color:var(--soft); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Agent Oasis</h1>
+  <p id="inbox"></p>
+  <nav id="tabs" aria-label="Tables"></nav>
+  <input id="search" type="search" placeholder="Search this table" aria-label="Search this table">
+  <section id="list" aria-live="polite"></section>
+</main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const data = JSON.parse(document.getElementById("data").textContent);
+const el = id => document.getElementById(id);
+const make = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+let current = "projects";
+
+el("inbox").textContent = data.inbox.length
+  ? `${data.inbox.length} waiting in team-inbox: ${data.inbox.slice(0, 5).join(", ")}${data.inbox.length > 5 ? "…" : ""}`
+  : "Nothing waiting in team-inbox";
+
+function draw() {
+  el("tabs").replaceChildren(...Object.keys(data.tables).map(name => {
+    const tab = make("button", `${name} ${data.tables[name].length}`);
+    tab.setAttribute("aria-pressed", name === current);
+    tab.onclick = () => { current = name; draw(); };
+    return tab;
+  }));
+  const query = el("search").value.toLowerCase();
+  const found = data.tables[current].filter(r => Object.values(r).join(" ").toLowerCase().includes(query));
+  el("list").replaceChildren(...found.map(row => {
+    const card = document.createElement("article");
+    card.append(make("h2", row.title || row.name));
+    for (const [key, value] of Object.entries(row))
+      if (value && !["id", "created", "title", "name"].includes(key))
+        card.append(make("p", ["body", "notes", "summary"].includes(key) ? value : `${key.replace("_", " ")}: ${value}`));
+    card.append(make("small", `Added ${row.created}`));
+    return card;
+  }));
+  if (!found.length) {
+    const none = make("p", query ? "No matches." : `No ${current} yet.`);
+    none.className = "empty";
+    el("list").append(none);
+  }
+}
+el("search").oninput = draw;
+draw();
+</script>
+</body>
+</html>
