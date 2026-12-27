@@ -1,0 +1,9 @@
+# Personal data stays on this machine
+oasis.db*
+oasis.html
+team-inbox/
+owners-inbox/
+library/
+.claude/settings.local.json
+.env
+__pycache__/
