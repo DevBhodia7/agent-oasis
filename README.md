@@ -29,7 +29,7 @@ flowchart LR
 
 ## Start it
 
-You need Python 3.9 or later and [Claude Code](https://docs.claude.com/en/docs/claude-code/overview).
+You need Python 3.12 or later and [Claude Code](https://docs.claude.com/en/docs/claude-code/overview).
 
     git clone https://github.com/DevBhodia7/agent-oasis
     cd agent-oasis
