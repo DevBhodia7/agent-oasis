@@ -1,6 +1,10 @@
 # Agent Oasis
 
+[![Tests](https://github.com/DevBhodia7/agent-oasis/actions/workflows/tests.yml/badge.svg)](https://github.com/DevBhodia7/agent-oasis/actions/workflows/tests.yml)
+
 A multi-agent workspace that lives in one folder on your own computer. You talk to one orchestrator, and it hands the work to a small team of Claude agents. Notes, contacts, projects and files go into a local SQLite database you can browse in a simple web page.
+
+![The viewer, showing sample projects](docs/viewer.png)
 
 ## The team
 
